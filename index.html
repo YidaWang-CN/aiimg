@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI图片代生成 · 需求提交</title>
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --panel: #181714;
+    --ink: #ede4d3;
+    --ink-dim: #998c75;
+    --line: #2b2925;
+    --accent: #d4a04c;
+    --accent-soft: #2a2118;
+    --danger: #c45b3e;
+    --ok: #6b9e5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+  header {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 24px;
+    margin-bottom: 32px;
+  }
+  .brand {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+  .lead {
+    font-size: 14px;
+    color: var(--ink-dim);
+  }
+  .lead strong { color: var(--ink); }
+
+  .section {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .section-sub {
+    font-size: 13px;
+    color: var(--ink-dim);
+    margin-bottom: 20px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    color: var(--ink);
+    margin-bottom: 6px;
+    margin-top: 16px;
+  }
+  label:first-of-type { margin-top: 0; }
+  label .req { color: var(--danger); margin-left: 2px; }
+  label .opt { color: var(--ink-dim); font-size: 11px; margin-left: 6px; }
+
+  input[type="text"], input[type="tel"], textarea, select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  textarea { resize: vertical; min-height: 72px; }
+
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .chip {
+    padding: 6px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--ink-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    background: var(--bg);
+  }
+  .chip:hover { border-color: var(--ink-dim); color: var(--ink); }
+  .chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .mode-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mode-tab {
+    padding: 10px 18px;
+    font-size: 13px;
+    color: var(--ink-dim);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+  }
+  .mode-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .compliance {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  .compliance-title {
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 12px;
+    letter-spacing: 0.05em;
+  }
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .check-row input { margin-top: 4px; flex-shrink: 0; accent-color: var(--accent); }
+
+  .submit-btn {
+    width: 100%;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 16px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 12px;
+    letter-spacing: 0.05em;
+    transition: opacity 0.15s;
+  }
+  .submit-btn:hover { opacity: 0.85; }
+  .submit-btn:disabled { background: var(--line); color: var(--ink-dim); cursor: not-allowed; }
+
+  .output {
+    display: none;
+    margin-top: 24px;
+    padding: 24px;
+    background: var(--panel);
+    border: 1px solid var(--ok);
+    border-radius: 12px;
+  }
+  .output.show { display: block; }
+  .output-title {
+    font-size: 14px;
+    color: var(--ok);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .output-sub {
+    font-size: 12px;
+    color: var(--ink-dim);
+    margin-bottom: 16px;
+  }
+  .output-box {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 16px;
+    font-family: "SF Mono", Monaco, monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-all;
+    color: var(--ink);
+    max-height: 400px;
+    overflow-y: auto;
+  }
+  .copy-btn {
+    margin-top: 12px;
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    margin-right: 8px;
+  }
+  .copy-btn:hover { background: var(--accent-soft); }
+
+  .hint { font-size: 12px; color: var(--ink-dim); margin-top: 4px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .err-msg {
+    background: rgba(196, 91, 62, 0.1);
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-top: 16px;
+    display: none;
+  }
+  .err-msg.show { display: block; }
+
+  .ref-notice {
+    margin-top: 16px;
+    padding: 12px 14px;
+    background: rgba(212, 160, 76, 0.08);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    font-size: 12px;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .ref-notice strong { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">AI Image · Order Form</div>
+    <h1>AI 图片代生成 · 需求提交</h1>
+    <p class="lead">请认真填写，<strong>提示词描述越具体，出图效果越好</strong>。提交后会生成订单文本，复制发送给客服即可。</p>
+  </header>
+
+  <!-- 基础信息 -->
+  <div class="section">
+    <div class="section-title">01 · 基础信息</div>
+    <div class="section-sub">用于核验订单和联系交付</div>
+
+    <label>闲鱼订单编号<span class="req">*</span></label>
+    <input type="text" id="orderNo" placeholder="例：2412051234567890" />
+    <div class="hint">在闲鱼"已购买"页面可查看，纯数字</div>
+
+    <label>闲鱼用户名 / ID<span class="req">*</span></label>
+    <input type="text" id="userName" placeholder="您在闲鱼上显示的昵称" />
+
+    <label>联系手机号<span class="opt">选填</span></label>
+    <input type="tel" id="phone" placeholder="仅用于交付通知，不会泄露" />
+
+    <label>购买套餐<span class="req">*</span></label>
+    <select id="tier">
+      <option value="">请选择...</option>
+      <option value="1张 · 1.5元">1张 · 1.5元</option>
+      <option value="2张 · 2.99元">2张 · 2.99元</option>
+      <option value="3张 · 3.99元">3张 · 3.99元</option>
+      <option value="5张 · 5.99元">5张 · 5.99元</option>
+      <option value="6张及以上 · 1元/张">6张及以上 · 1元/张</option>
+    </select>
+    <div class="hint">越多越优惠，6 张起 1 元/张</div>
+
+    <label>实际生成数量<span class="req">*</span></label>
+    <input type="text" id="quantity" placeholder="纯数字，例：1 或 5" />
+    <div class="hint">如选"6张及以上"，请填具体数量</div>
+  </div>
+
+  <!-- 需求填写 -->
+  <div class="section">
+    <div class="section-title">02 · 需求填写</div>
+    <div class="section-sub">两种填写模式，选一种即可</div>
+
+    <div class="mode-tabs">
+      <div class="mode-tab active" data-mode="guided">🌱 新手引导（推荐）</div>
+      <div class="mode-tab" data-mode="expert">⚡ 专家模式</div>
+    </div>
+
+    <!-- 引导模式 -->
+    <div id="mode-guided">
+      <label>图片用途<span class="req">*</span></label>
+      <div class="chip-group" data-field="usage">
+        <div class="chip">微信头像</div>
+        <div class="chip">小红书头像</div>
+        <div class="chip">情侣头像</div>
+        <div class="chip">手机壁纸</div>
+        <div class="chip">电脑壁纸</div>
+        <div class="chip">朋友圈背景</div>
+        <div class="chip">小红书封面</div>
+        <div class="chip">小红书配图</div>
+        <div class="chip">公众号封面</div>
+        <div class="chip">公众号配图</div>
+        <div class="chip">短视频封面</div>
+        <div class="chip">电商主图</div>
+        <div class="chip">电商详情页</div>
+        <div class="chip">海报</div>
+        <div class="chip">朋友圈营销图</div>
+        <div class="chip">个人插画</div>
+        <div class="chip">表情包</div>
+        <div class="chip">PPT配图</div>
+        <div class="chip">网站Banner</div>
+        <div class="chip">商品Logo</div>
+        <div class="chip">书籍封面</div>
+        <div class="chip">游戏角色概念</div>
+        <div class="chip">儿童绘本</div>
+        <div class="chip">纹身设计参考</div>
+        <div class="chip">家装配画参考</div>
+        <div class="chip">礼品定制</div>
+        <div class="chip">其他</div>
+      </div>
+
+      <label>主体描述<span class="req">*</span></label>
+      <textarea id="subject" placeholder="一句话描述图的主角是什么。&#10;例：一只戴眼镜的橘猫坐在书桌前&#10;例：穿汉服的少女站在樱花树下&#10;例：极简风格的咖啡杯特写"></textarea>
+
+      <label>风格偏好<span class="req">*</span><span class="opt">可多选</span></label>
+      <div class="chip-group" data-field="style">
+        <div class="chip">写实摄影</div>
+        <div class="chip">电影感写实</div>
+        <div class="chip">人像摄影</div>
+        <div class="chip">胶片质感</div>
+        <div class="chip">日系小清新</div>
+        <div class="chip">韩系INS风</div>
+        <div class="chip">日本动漫</div>
+        <div class="chip">国风二次元</div>
+        <div class="chip">美式卡通</div>
+        <div class="chip">Q版萌系</div>
+        <div class="chip">迪士尼3D感（非IP）</div>
+        <div class="chip">皮克斯3D感（非IP）</div>
+        <div class="chip">写实3D渲染</div>
+        <div class="chip">低多边形</div>
+        <div class="chip">像素风</div>
+        <div class="chip">水彩插画</div>
+        <div class="chip">水墨国风</div>
+        <div class="chip">工笔画</div>
+        <div class="chip">油画</div>
+        <div class="chip">梵高/印象派</div>
+        <div class="chip">蒸汽朋克</div>
+        <div class="chip">赛博朋克</div>
+        <div class="chip">蒸汽波</div>
+        <div class="chip">极简扁平</div>
+        <div class="chip">几何抽象</div>
+        <div class="chip">孟菲斯风</div>
+        <div class="chip">复古胶片</div>
+        <div class="chip">复古海报</div>
+        <div class="chip">90年代怀旧</div>
+        <div class="chip">暗黑哥特</div>
+        <div class="chip">奇幻魔法</div>
+        <div class="chip">中式古风</div>
+        <div class="chip">敦煌风</div>
+        <div class="chip">日式浮世绘</div>
+        <div class="chip">手绘素描</div>
+        <div class="chip">铅笔画</div>
+        <div class="chip">线条艺术</div>
+        <div class="chip">剪纸风</div>
+        <div class="chip">立体绘本</div>
+        <div class="chip">儿童插画</div>
+        <div class="chip">未来科技感</div>
+        <div class="chip">奢华质感</div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>配色倾向<span class="opt">可多选</span></label>
+          <div class="chip-group" data-field="color">
+            <div class="chip">暖色调</div>
+            <div class="chip">冷色调</div>
+            <div class="chip">黑白</div>
+            <div class="chip">单色调</div>
+            <div class="chip">高饱和</div>
+            <div class="chip">低饱和</div>
+            <div class="chip">莫兰迪色</div>
+            <div class="chip">奶油色</div>
+            <div class="chip">马卡龙色</div>
+            <div class="chip">大地色系</div>
+            <div class="chip">糖果色</div>
+            <div class="chip">复古怀旧色</div>
+            <div class="chip">中国红/正红</div>
+            <div class="chip">国风青绿</div>
+            <div class="chip">霓虹荧光</div>
+            <div class="chip">渐变色</div>
+            <div class="chip">金属质感</div>
+            <div class="chip">不限</div>
+          </div>
+        </div>
+        <div>
+          <label>画面比例<span class="req">*</span></label>
+          <div class="chip-group" data-field="ratio">
+            <div class="chip">1:1 方图</div>
+            <div class="chip">16:9 横屏</div>
+            <div class="chip">9:16 竖屏</div>
+            <div class="chip">4:3</div>
+            <div class="chip">3:4</div>
+          </div>
+        </div>
+      </div>
+
+      <label>必须包含的元素<span class="opt">选填</span></label>
+      <textarea id="must" placeholder="例：手里要拿着一本书；背景要有月亮；衣服是红色"></textarea>
+
+      <label>绝对不要出现的内容<span class="opt">选填</span></label>
+      <textarea id="avoid" placeholder="例：不要人脸特写；不要文字；不要现代电器"></textarea>
+
+      <label>其他备注<span class="opt">选填</span></label>
+      <textarea id="note" placeholder="任何想补充的细节、参考链接、灵感来源等"></textarea>
+    </div>
+
+    <!-- 专家模式 -->
+    <div id="mode-expert" style="display:none;">
+      <label>完整提示词<span class="req">*</span></label>
+      <textarea id="expertPrompt" style="min-height: 180px;" placeholder="直接粘贴您的完整提示词（中英文皆可），我会原样输入到 ChatGPT-4o。"></textarea>
+      <div class="hint">建议附上风格参考词、画面比例、画质要求等，越详细越好</div>
+
+      <label>画面比例<span class="req">*</span></label>
+      <div class="chip-group" data-field="ratio-expert">
+        <div class="chip">1:1 方图</div>
+        <div class="chip">16:9 横屏</div>
+        <div class="chip">9:16 竖屏</div>
+        <div class="chip">4:3</div>
+        <div class="chip">3:4</div>
+      </div>
+
+      <label>备注<span class="opt">选填</span></label>
+      <textarea id="expertNote" placeholder="任何需要说明的特殊要求"></textarea>
+    </div>
+  </div>
+
+  <!-- 图生图模块（独立板块） -->
+  <div class="section">
+    <div class="section-title">03 · 参考图（选填）</div>
+    <div class="section-sub">如有参考图（图生图、风格迁移、换风格等），请在此说明</div>
+
+    <label>参考图使用方式</label>
+    <div class="chip-group" data-field="refmode">
+      <div class="chip">不使用参考图（纯文生图）</div>
+      <div class="chip">图生图：保留构图，换风格</div>
+      <div class="chip">图生图：保留主体，换场景</div>
+      <div class="chip">图生图：照片二次元化</div>
+      <div class="chip">图生图：照片转插画</div>
+      <div class="chip">风格参考：模仿参考图的画风</div>
+      <div class="chip">配色参考：模仿参考图的配色</div>
+      <div class="chip">仅作灵感参考</div>
+    </div>
+
+    <label>参考图说明<span class="opt">选填</span></label>
+    <textarea id="refDesc" placeholder="例：保留这张照片的构图和姿势，把人物换成宫崎骏二次元风格&#10;例：参考这张图的色调，但主体换成一只猫"></textarea>
+
+    <div class="ref-notice">
+      <strong>📎 参考图怎么发？</strong><br>
+      1. 选择上方"使用方式"并填写说明<br>
+      2. <strong>提交订单后，请直接通过闲鱼私聊把参考图发给客服</strong><br>
+      3. 客服收到订单+图片后开始出图，1 小时内交付<br>
+      <span style="color: var(--ink-dim); font-size: 12px;">（这种方式最简单也最保险，闲鱼自带留档）</span>
+    </div>
+  </div>
+
+  <!-- 合规勾选 -->
+  <div class="compliance">
+    <div class="compliance-title">⚠️ 服务条款确认（必须全部勾选才能提交）</div>
+
+    <label class="check-row">
+      <input type="checkbox" class="agree-check" />
+      <span>我承诺<strong>不要求生成涉及真实名人/明星/政治人物面孔</strong>的图片</span>
+    </label>
+    <label class="check-row">
+      <input type="checkbox" class="agree-check" />
+      <span>我承诺<strong>不要求生成涉黄、软色情、暴力血腥</strong>等违规内容</span>
+    </label>
+    <label class="check-row">
+      <input type="checkbox" class="agree-check" />
+      <span>我承诺<strong>不要求生成迪士尼/漫威/吉卜力等受版权保护的角色</strong>形象</span>
+    </label>
+    <label class="check-row">
+      <input type="checkbox" class="agree-check" />
+      <span>我理解 <strong>AI 出图具有随机性</strong>，不能保证 100% 还原我的描述。提示词描述越清晰，还原度越高</span>
+    </label>
+    <label class="check-row">
+      <input type="checkbox" class="agree-check" />
+      <span>我已阅读商品页售后政策，<strong>主观理由（如"感觉不好看"）不退不换</strong>，客观偏差免费重做</span>
+    </label>
+  </div>
+
+  <button class="submit-btn" id="submitBtn">生成订单文本</button>
+  <div class="err-msg" id="errMsg"></div>
+
+  <!-- 输出区 -->
+  <div class="output" id="output">
+    <div class="output-title">✅ 订单文本已生成</div>
+    <div class="output-sub">复制下方内容，发送给客服（闲鱼私聊）即可。客服收到后会在 1 小时内交付。</div>
+    <div class="output-box" id="outputBox"></div>
+    <button class="copy-btn" id="copyBtn">📋 一键复制订单文本</button>
+    <button class="copy-btn" id="downloadBtn">💾 下载订单文本(.txt)</button>
+    <div style="margin-top: 16px; padding: 12px 14px; background: rgba(107, 158, 94, 0.08); border-left: 3px solid var(--ok); border-radius: 4px; font-size: 12px; color: var(--ink); line-height: 1.7;">
+      <strong style="color: var(--ok);">📋 接下来：</strong><br>
+      1. 点【一键复制订单文本】<br>
+      2. 回到闲鱼私聊客服，<strong>粘贴发送</strong>订单文本<br>
+      <span id="refTip" style="display:none;">3. <strong>把参考图也通过闲鱼发给客服</strong>（必须！）<br></span>
+      <span id="finalTip">3. 客服收到后会在 1 小时内出图并发给您</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// 模式切换
+document.querySelectorAll('.mode-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const mode = tab.dataset.mode;
+    document.getElementById('mode-guided').style.display = mode === 'guided' ? 'block' : 'none';
+    document.getElementById('mode-expert').style.display = mode === 'expert' ? 'block' : 'none';
+  });
+});
+
+// chip 单选/多选逻辑
+document.querySelectorAll('.chip-group').forEach(group => {
+  const field = group.dataset.field;
+  // 多选字段：风格、配色（最多3个，避免冲突）
+  const multiSelectFields = ['style', 'color'];
+  const multiSelect = multiSelectFields.includes(field);
+  const maxSelect = 3;
+
+  group.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      if (multiSelect) {
+        if (chip.classList.contains('active')) {
+          chip.classList.remove('active');
+        } else {
+          const activeCount = group.querySelectorAll('.chip.active').length;
+          if (activeCount >= maxSelect) {
+            // 已达上限，提示并阻止
+            const errBox = document.getElementById('errMsg');
+            errBox.textContent = `⚠️ 此项最多选 ${maxSelect} 个，过多会让 AI 难以聚焦`;
+            errBox.classList.add('show');
+            setTimeout(() => errBox.classList.remove('show'), 2500);
+            return;
+          }
+          chip.classList.add('active');
+        }
+      } else {
+        group.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+      }
+    });
+  });
+});
+
+// 收集 chip 选中值
+function getChipValues(field) {
+  const group = document.querySelector(`.chip-group[data-field="${field}"]`);
+  if (!group) return [];
+  return Array.from(group.querySelectorAll('.chip.active')).map(c => c.textContent.trim());
+}
+
+// 提交
+document.getElementById('submitBtn').addEventListener('click', () => {
+  const errBox = document.getElementById('errMsg');
+  errBox.classList.remove('show');
+
+  // 校验合规勾选
+  const checks = document.querySelectorAll('.agree-check');
+  const allChecked = Array.from(checks).every(c => c.checked);
+  if (!allChecked) {
+    errBox.textContent = '⚠️ 请勾选全部 5 条服务条款后再提交';
+    errBox.classList.add('show');
+    window.scrollTo({ top: document.querySelector('.compliance').offsetTop - 20, behavior: 'smooth' });
+    return;
+  }
+
+  // 校验基础信息
+  const orderNo = document.getElementById('orderNo').value.trim();
+  const userName = document.getElementById('userName').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const tier = document.getElementById('tier').value;
+  const quantity = document.getElementById('quantity').value.trim();
+
+  if (!orderNo || !userName || !tier || !quantity) {
+    errBox.textContent = '⚠️ 请填写完整基础信息（订单号、用户名、档位、数量）';
+    errBox.classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  // 收集需求
+  const isGuided = document.querySelector('.mode-tab.active').dataset.mode === 'guided';
+  let demandSection = '';
+
+  if (isGuided) {
+    const usage = getChipValues('usage');
+    const subject = document.getElementById('subject').value.trim();
+    const style = getChipValues('style');
+    const color = getChipValues('color');
+    const ratio = getChipValues('ratio');
+    const must = document.getElementById('must').value.trim();
+    const avoid = document.getElementById('avoid').value.trim();
+    const note = document.getElementById('note').value.trim();
+
+    if (usage.length === 0 || !subject || style.length === 0 || ratio.length === 0) {
+      errBox.textContent = '⚠️ 请填写完整需求（用途、主体、风格、画面比例为必填）';
+      errBox.classList.add('show');
+      return;
+    }
+
+    demandSection = `
+【填写模式】新手引导
+【图片用途】${usage.join('、')}
+【主体描述】${subject}
+【风格偏好】${style.join('、')}
+【配色倾向】${color.join('、') || '不限'}
+【画面比例】${ratio.join('、')}
+【必须包含】${must || '无'}
+【避免出现】${avoid || '无'}
+【其他备注】${note || '无'}`;
+  } else {
+    const expertPrompt = document.getElementById('expertPrompt').value.trim();
+    const ratio = getChipValues('ratio-expert');
+    const expertNote = document.getElementById('expertNote').value.trim();
+
+    if (!expertPrompt || ratio.length === 0) {
+      errBox.textContent = '⚠️ 请填写完整提示词和画面比例';
+      errBox.classList.add('show');
+      return;
+    }
+
+    demandSection = `
+【填写模式】专家模式
+【完整提示词】
+${expertPrompt}
+【画面比例】${ratio.join('、')}
+【备注】${expertNote || '无'}`;
+  }
+
+  // 收集参考图信息
+  const refMode = getChipValues('refmode');
+  const refDesc = document.getElementById('refDesc').value.trim();
+  const isImageToImage = refMode.length > 0 && !refMode.includes('不使用参考图（纯文生图）');
+  const hasRef = isImageToImage || refDesc.length > 0;
+
+  let refSection = '';
+  if (hasRef) {
+    refSection = `
+
+▼ 参考图信息
+【使用方式】${refMode.length > 0 ? refMode.join('、') : '未选择'}
+【参考图说明】${refDesc || '无'}
+⚠️ 请将参考图通过闲鱼私聊发送给客服`;
+  }
+
+  // 生成订单文本
+  const now = new Date();
+  const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+  const orderText = `============================
+🎨 AI 图片代生成 · 订单
+============================
+【提交时间】${timeStr}
+
+▼ 基础信息
+【订单编号】${orderNo}
+【闲鱼用户】${userName}
+【联系电话】${phone || '未填写'}
+【购买档位】${tier}
+【生成数量】${quantity} 张
+
+▼ 需求详情${demandSection}${refSection}
+
+▼ 服务条款
+✅ 已确认不要求名人/政治人物面孔
+✅ 已确认不要求违规内容
+✅ 已确认不要求版权 IP 角色
+✅ 已理解 AI 随机性
+✅ 已阅读售后政策
+============================
+请客服按此需求出图，谢谢！${hasRef ? '\n📎 提交后请记得在闲鱼把参考图发给客服' : ''}`;
+
+  document.getElementById('outputBox').textContent = orderText;
+  document.getElementById('output').classList.add('show');
+
+  // 根据是否有参考图，显示对应提示
+  document.getElementById('refTip').style.display = hasRef ? 'inline' : 'none';
+  document.getElementById('finalTip').textContent = hasRef
+    ? '4. 客服收到后会在 1 小时内出图并发给您'
+    : '3. 客服收到后会在 1 小时内出图并发给您';
+
+  setTimeout(() => {
+    document.getElementById('output').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+});
+
+// 复制
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const text = document.getElementById('outputBox').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    const original = btn.textContent;
+    btn.textContent = '✅ 已复制！';
+    setTimeout(() => btn.textContent = original, 2000);
+  });
+});
+
+// 下载文本
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  const text = document.getElementById('outputBox').textContent;
+  const orderNo = document.getElementById('orderNo').value.trim() || 'order';
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `订单_${orderNo}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+</script>
+</body>
+</html>
